@@ -264,6 +264,23 @@ button{border-radius:12px!important;transition:transform .12s,filter .12s}button
 .kenop{background:radial-gradient(circle at 35% 30%,#fff3b0,#ffd23f 45%,#c98a00)!important;box-shadow:0 5px 0 #7a5600;will-change:transform}
 body[data-tampilan="controller"] #bilah-alat{display:none}
 </style>
+<style>
+#alat-hp{display:none;position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:60;gap:8px}
+body[data-tampilan="controller"] #alat-hp{display:flex}
+body:not([data-tampilan="controller"]) #lembar-hp{display:none}
+#alat-hp button,#lembar-hp button{background:linear-gradient(#ffffff22,#0000),#3b3490;color:#fff;padding:11px 14px;font-weight:700;font-size:14px}
+#lembar-hp{position:fixed;inset:0;z-index:75;background:#0d0b1ff7;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:10px;color:#fff}
+#lembar-hp>*,#daftar-hp>button{flex:none}
+#daftar-hp{display:flex;flex-direction:column;gap:8px}
+#reaksi-hp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#reaksi-hp button{font-size:26px}
+.reaksi{position:fixed;bottom:12%;z-index:90;pointer-events:none;background:#282350;color:#fff;padding:8px 16px;border-radius:99px;font-size:22px;animation:naik 1.8s ease-out forwards}
+@keyframes naik{to{transform:translateY(-35vh);opacity:0}}
+body[data-tampilan="controller"]{background:radial-gradient(120% 70% at 50% 100%,#3a2a8a 0,#17123a 55%,#0d0b1e 100%)!important}
+body[data-tampilan="controller"] #ctrl-nama-tampil{font-size:18px!important;font-weight:800}
+body[data-tampilan="controller"] #ctrl-pesan-status{border-radius:99px;background:#ffffff14!important;color:#fff!important;border:0!important;text-align:center}
+</style>
+<style>.tombol-kontrol-hp:only-child{grid-column:1/-1;min-height:180px}
+body[data-tampilan="controller"] :has(>#ctrl-pesan-status){background:radial-gradient(120% 70% at 50% 100%,#3a2a8a,#17123a 60%,#0d0b1e)!important}</style>
 </head>
 <body>
 
@@ -1341,7 +1358,8 @@ body[data-tampilan="controller"] #bilah-alat{display:none}
       peer.on("connection", (c) => {
         let id = null;
         const terima = (m) => {
-          if (m.ch === "ping") { c.send({ ch: "pong", t: m.t }); }
+          if (id && ["unggah", "daftar", "pilih", "reaksi"].includes(m.ch)) { layaniHp(id, m, c); }
+          else if (m.ch === "ping") { c.send({ ch: "pong", t: m.t }); }
           else if (m.ch === "join" && !id && m.player?.id) {
             id = String(m.player.id);
             sambungan.set(id, t);
@@ -1374,6 +1392,8 @@ body[data-tampilan="controller"] #bilah-alat{display:none}
           kirimJaringan({ ch: "join", player: { id: state.idSaya, name: state.namaSaya } });
         });
         c.on("data", (m) => {
+          if (m.ch === "balasan") return buatToast(m.teks, "info");
+          if (m.ch === "daftar") return isiDaftarHp(m);
           if (m.ch !== "pong") return terimaDariJaringan(m);
           $("ping").hidden = false; $("ping").textContent = "Jeda " + Math.round(performance.now() - m.t) + " ms";
         });
@@ -2140,6 +2160,7 @@ Prioritaskan gameplay yang benar-benar berfungsi dan kompatibel dengan MabarHost
         bUnduh.addEventListener("click", () => unduhFileHtml(`mabar-${g.id}.html`, g.html));
         kanan.append(bMain, bUnduh);
 
+        if (g.mode === "tersimpan") tombolTersimpan(g, kanan);
         baris.append(kiri, kanan);
         box.appendChild(baris);
       });
@@ -3190,6 +3211,72 @@ Prioritaskan gameplay yang benar-benar berfungsi dan kompatibel dengan MabarHost
       const f = $("game-frame"); f.classList.add("hidden"); f.removeAttribute("srcdoc");
       state.htmlGame = null;
       $("layar-pilih-game").classList.remove("hidden"); $("btn-host-ganti-game").classList.add("hidden");
+    });
+
+    function tombolTersimpan(g, wadah) {
+      const buat = (teks, aksi) => {
+        const b = Object.assign(document.createElement("button"), { type: "button", textContent: teks, className: "tombol-sekunder px-3 h-8 text-[12px]" });
+        b.addEventListener("click", () => aksi(b));
+        wadah.appendChild(b);
+      };
+      buat("Unduh", () => unduhFileHtml(g.nama + ".html", g.html));
+      buat("Hapus", (b) => {
+        if (b.textContent === "Hapus") { b.textContent = "Yakin hapus?"; setTimeout(() => { b.textContent = "Hapus"; }, 3000); return; }
+        try { localStorage.setItem(KUNCI, JSON.stringify(tersimpan().filter((x) => x.nama !== g.nama))); }
+        catch (_) { buatToast("Game gagal dihapus", "galat"); return; }
+        const i = GAME_BAWAAN.indexOf(g);
+        if (i >= 0) GAME_BAWAAN.splice(i, 1);
+        renderDaftarGameBawaan();
+        buatToast("Game dihapus", "sukses");
+      });
+    }
+
+    // Menu HP: kirim game, pilih game, reaksi, layar penuh
+    function layaniHp(id, m, c) {
+      const ketua = sambungan.keys().next().value === id;
+      const balas = (teks) => c.send({ ch: "balasan", teks });
+      const nama = state.pemain.get(id)?.name || "Pemain";
+      if (m.ch === "reaksi" && ["👍", "😂", "🔥", "👏"].includes(m.emoji)) {
+        const el = Object.assign(document.createElement("div"), { className: "reaksi", textContent: `${m.emoji} ${nama}` });
+        el.style.left = 10 + Math.random() * 70 + "%";
+        document.body.appendChild(el); setTimeout(() => el.remove(), 1800);
+      } else if (m.ch === "daftar") {
+        c.send({ ch: "daftar", ketua, game: GAME_BAWAAN.map((g) => ({ id: g.id, nama: g.nama })) });
+      } else if (m.ch === "pilih") {
+        const g = GAME_BAWAAN.find((x) => x.id === m.id);
+        if (ketua && g) jalankanGameHtml(g.html, g.nama); else balas("Hanya pemain pertama yang dapat memilih game");
+      } else if (m.ch === "unggah") {
+        if (typeof m.html !== "string" || !m.html.trim() || m.html.length > 2097152) return balas("Berkas ditolak (maksimal 2 MB)");
+        const judul = String(m.nama || "Game").replace(/\.html?$/i, "").slice(0, 40);
+        if (state.htmlGame) { simpanGame(m.html, judul); balas("Tersimpan. Game sedang berjalan, pilih dari daftar nanti"); }
+        else { jalankanGameHtml(m.html, judul); balas("Game terkirim dan dijalankan"); }
+        buatToast(`${nama} mengirim game ${judul}`, "info");
+      }
+    }
+    const kirimHp = (p) => { if (tautan?.c.open) tautan.c.send(p); else buatToast("Belum terhubung ke host", "galat"); };
+    document.body.insertAdjacentHTML("beforeend", `<div id="alat-hp"><button id="btn-menu-hp">Menu</button><button id="btn-penuh-hp">Layar penuh</button></div>
+      <div id="lembar-hp" hidden><button id="btn-tutup-menu">Tutup</button><button id="btn-kirim-game">Kirim game (.html)</button>
+      <input id="berkas-hp" type="file" accept=".html,.htm,text/html" hidden><div id="reaksi-hp"></div><div id="daftar-hp"></div></div>`);
+    const tombolHp = (teks, aksi) => { const b = Object.assign(document.createElement("button"), { type: "button", textContent: teks }); b.addEventListener("click", aksi); return b; };
+    ["👍", "😂", "🔥", "👏"].forEach((emoji) => $("reaksi-hp").appendChild(tombolHp(emoji, () => kirimHp({ ch: "reaksi", emoji }))));
+    function isiDaftarHp(m) {
+      $("daftar-hp").replaceChildren(Object.assign(document.createElement("p"), { textContent: m.ketua ? "Pilih game untuk dimainkan" : "Game dipilih oleh pemain pertama" }),
+        ...(m.ketua ? m.game.map((g) => tombolHp(g.nama, () => { kirimHp({ ch: "pilih", id: g.id }); $("lembar-hp").hidden = true; })) : []));
+    }
+    klik("btn-menu-hp", () => { $("lembar-hp").hidden = false; kirimHp({ ch: "daftar" }); });
+    klik("btn-tutup-menu", () => { $("lembar-hp").hidden = true; });
+    klik("btn-kirim-game", () => $("berkas-hp").click());
+    klik("btn-penuh-hp", () => {
+      if (document.fullscreenElement) return document.exitFullscreen();
+      const r = document.documentElement.requestFullscreen?.();
+      if (r) r.catch(() => buatToast("Layar penuh ditolak peramban", "galat"));
+      else buatToast("Peramban ini tidak mendukung layar penuh", "galat");
+    });
+    $("berkas-hp").addEventListener("change", async (e) => {
+      const f = e.target.files[0]; e.target.value = "";
+      if (!f) return;
+      if (f.size > 2097152) return buatToast("Ukuran berkas melebihi 2 MB", "galat");
+      kirimHp({ ch: "unggah", nama: f.name, html: await f.text() });
     });
 
     // Boot
