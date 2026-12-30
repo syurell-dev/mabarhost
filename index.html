@@ -280,7 +280,16 @@ body[data-tampilan="controller"] #ctrl-nama-tampil{font-size:18px!important;font
 body[data-tampilan="controller"] #ctrl-pesan-status{border-radius:99px;background:#ffffff14!important;color:#fff!important;border:0!important;text-align:center}
 </style>
 <style>.tombol-kontrol-hp:only-child{grid-column:1/-1;min-height:180px}
-body[data-tampilan="controller"] :has(>#ctrl-pesan-status){background:radial-gradient(120% 70% at 50% 100%,#3a2a8a,#17123a 60%,#0d0b1e)!important}</style>
+</style>
+<style>
+body[data-tampilan="controller"] *:has(#ctrl-pesan-status){background:transparent!important}
+body[data-tampilan="controller"]:has(#ctrl-mode-badge:not(:empty)) #ctrl-pesan-status{margin-top:4px}
+#permintaan{position:fixed;top:14px;left:50%;transform:translateX(-50%);width:min(520px,92vw);max-height:80vh;overflow:auto;z-index:85;display:flex;flex-direction:column;gap:10px}
+#permintaan>div{background:#282350;border:2px solid #ffd23f;border-radius:18px;padding:16px;color:#fff;display:flex;flex-wrap:wrap;gap:10px}
+#permintaan p{width:100%;font-weight:700;font-size:18px;overflow-wrap:anywhere}
+#permintaan button{flex:1;padding:12px;font-weight:800;background:#e8434f;color:#fff}
+#permintaan button:last-child{background:#17a873}
+</style>
 </head>
 <body>
 
@@ -1375,7 +1384,7 @@ body[data-tampilan="controller"] :has(>#ctrl-pesan-status){background:radial-gra
         const t = { c, cepat: null };
         c.on("open", () => { t.cepat = buatKanalCepat(c, terima); });
         c.on("data", terima);
-        c.on("close", () => { if (id) { sambungan.delete(id); keluarkanPemain(id); } });
+        c.on("close", () => { if (id) { antrean.delete(id); gambarAntrean(); sambungan.delete(id); keluarkanPemain(id); } });
       });
     }
 
@@ -2181,7 +2190,7 @@ Prioritaskan gameplay yang benar-benar berfungsi dan kompatibel dengan MabarHost
         ? `File "${nama}" valid: ditemukan pengiriman postMessage dan listener message.`
         : `Peringatan untuk "${nama}": pastikan game memanggil window.parent.postMessage dan mendengarkan event message.`;
 
-      simpanGame(html, nama);
+      if (!tanpaSimpan) simpanGame(html, nama);
       state.htmlGame = html;
       state.judulGame = nama.slice(0, 40);
       $("host-nama-game").textContent = state.judulGame;
@@ -3248,9 +3257,7 @@ Prioritaskan gameplay yang benar-benar berfungsi dan kompatibel dengan MabarHost
       } else if (m.ch === "unggah") {
         if (typeof m.html !== "string" || !m.html.trim() || m.html.length > 2097152) return balas("Berkas ditolak (maksimal 2 MB)");
         const judul = String(m.nama || "Game").replace(/\.html?$/i, "").slice(0, 40);
-        if (state.htmlGame) { simpanGame(m.html, judul); balas("Tersimpan. Game sedang berjalan, pilih dari daftar nanti"); }
-        else { jalankanGameHtml(m.html, judul); balas("Game terkirim dan dijalankan"); }
-        buatToast(`${nama} mengirim game ${judul}`, "info");
+        mintaGame(id, nama, judul, m.html); balas("Permintaan terkirim. Tunggu persetujuan di layar host");
       }
     }
     const kirimHp = (p) => { if (tautan?.c.open) tautan.c.send(p); else buatToast("Belum terhubung ke host", "galat"); };
@@ -3278,6 +3285,44 @@ Prioritaskan gameplay yang benar-benar berfungsi dan kompatibel dengan MabarHost
       if (f.size > 2097152) return buatToast("Ukuran berkas melebihi 2 MB", "galat");
       kirimHp({ ch: "unggah", nama: f.name, html: await f.text() });
     });
+
+    // Permintaan game dari HP: hanya di memori, tidak disimpan
+    var tanpaSimpan = false;
+    const antrean = new Map();
+    document.body.insertAdjacentHTML("beforeend", '<div id="permintaan" hidden></div>');
+    function gambarAntrean() {
+      const box = $("permintaan");
+      box.hidden = !antrean.size;
+      box.replaceChildren(...[...antrean].map(([id, r]) => {
+        const kartu = document.createElement("div");
+        const teks = Object.assign(document.createElement("p"), { textContent: `${r.nama} ingin memainkan "${r.judul}"` });
+        const tombol = (label, aksi) => { const t = Object.assign(document.createElement("button"), { type: "button", textContent: label }); t.addEventListener("click", aksi); return t; };
+        const jawab = (terima) => {
+          antrean.delete(id); gambarAntrean();
+          const t = sambungan.get(id);
+          if (t?.c.open) t.c.send({ ch: "balasan", teks: terima ? "Game diterima" : "Game ditolak" });
+          if (!terima) return;
+          tanpaSimpan = true;
+          try { jalankanGameHtml(r.html, r.judul); } finally { tanpaSimpan = false; }
+        };
+        kartu.append(teks, tombol("Tolak", () => jawab(false)), tombol("Terima", () => jawab(true)));
+        return kartu;
+      }));
+    }
+    function mintaGame(id, nama, judul, html) {
+      if (!antrean.size) state.pembatal.push(() => {
+        antrean.clear(); gambarAntrean(); state.htmlGame = null;
+        $("game-frame").removeAttribute("srcdoc");
+      });
+      antrean.set(id, { nama, judul, html });
+      gambarAntrean(); bunyi();
+    }
+
+    // Sembunyikan status jika hanya mengulang teks tunggu
+    const pil = $("ctrl-pesan-status");
+    const rapikanStatus = () => { pil.style.visibility = pil.textContent.includes("Menunggu host") ? "hidden" : ""; };
+    new MutationObserver(rapikanStatus).observe(pil, { childList: true, characterData: true, subtree: true });
+    rapikanStatus();
 
     // Boot
     window.addEventListener("DOMContentLoaded", async () => {
