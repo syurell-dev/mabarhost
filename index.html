@@ -232,11 +232,8 @@
     .gulir-tipis::-webkit-scrollbar-thumb { background: rgba(244, 244, 245, 0.14); border-radius: 999px; }
   </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js" onerror="if(!window.Peer){var p=document.createElement('script');p.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';document.head.appendChild(p)}"></script>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
-body{background:radial-gradient(900px 500px at 10% -10%,#2a2170 0,transparent 60%),radial-gradient(800px 500px at 110% 10%,#5a1f55 0,transparent 55%),#0d0b1e!important;background-attachment:fixed!important}
-body::before{content:"";position:fixed;inset:0 0 auto;height:5px;z-index:99;background:linear-gradient(90deg,#ff5a5f 25%,#3da9fc 0 50%,#ffd23f 0 75%,#3ddc97 0)}
-h1,h2{font-family:"Bricolage Grotesque",system-ui,sans-serif!important;letter-spacing:-.02em}
+h1,h2{font-family:system-ui,sans-serif!important;letter-spacing:-.02em}
 .permukaan-1{background:rgba(30,26,62,.85)!important;border-radius:18px!important}.permukaan-2{background:#282350!important}
 .garis-batas{border-color:#3a3470!important}
 button{border-radius:12px!important;transition:transform .12s,filter .12s}button:hover{filter:brightness(1.15)}button:active{transform:scale(.96)}
@@ -246,7 +243,7 @@ button{border-radius:12px!important;transition:transform .12s,filter .12s}button
 #cari-game{width:100%;padding:12px 14px;border-radius:12px;background:#17132f;border:1px solid #3a3470;color:#fff;margin-bottom:10px}
 #bilah-alat{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;gap:8px}
 #bilah-alat button,#ping{background:#282350;color:#fff;border:1px solid #4a4388;padding:8px 12px;font-size:13px}
-#papan{position:fixed;inset:0;z-index:80;background:#0d0b1ef2;display:grid;place-content:center;gap:10px;font:800 28px "Bricolage Grotesque",sans-serif;color:#fff;text-align:center}
+#papan{position:fixed;inset:0;z-index:80;background:#0d0b1ef2;display:grid;place-content:center;gap:10px;font:800 28px sans-serif;color:#fff;text-align:center}
 #ping{position:fixed;left:12px;bottom:12px;z-index:60;border-radius:99px}
 #kotak-qr{background:#fff!important;color:#111!important;padding:10px!important;border-radius:10px;min-width:176px;min-height:176px;overflow:hidden}
 #kotak-qr canvas,#kotak-qr img{width:156px!important;height:156px!important;max-width:none!important;max-height:none!important;image-rendering:pixelated;filter:none!important;opacity:1!important;background:#fff!important}
@@ -255,7 +252,7 @@ button{border-radius:12px!important;transition:transform .12s,filter .12s}button
 </style>
 <style>
 /* Kendali HP: hanya gradien, bayangan, dan transform agar tetap ringan */
-.tombol-kontrol-hp{--c:#5b52c9;--d:#2f2880;background:linear-gradient(#ffffff2e,#ffffff00 45%),var(--c)!important;color:#fff!important;border:0!important;border-radius:22px!important;box-shadow:0 7px 0 var(--d),inset 0 0 0 2px #ffffff30;font-weight:800;font-family:"Bricolage Grotesque",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;transition:transform .05s!important}
+.tombol-kontrol-hp{--c:#5b52c9;--d:#2f2880;background:var(--c)!important;color:#fff!important;border:0!important;border-radius:22px!important;box-shadow:0 7px 0 var(--d),inset 0 0 0 2px #ffffff30;font-weight:800;font-family:system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;transition:transform .05s!important}
 .tombol-kontrol-hp.sedang-ditekan{transform:translateY(6px)!important;box-shadow:0 1px 0 var(--d),inset 0 0 0 3px #fff;filter:brightness(1.25)}
 .tombol-kontrol-hp:nth-of-type(4n+1){--c:#e8434f;--d:#8f1f2a}.tombol-kontrol-hp:nth-of-type(4n+2){--c:#1f86e0;--d:#10497d}
 .tombol-kontrol-hp:nth-of-type(4n+3){--c:#d99a00;--d:#7a5600}.tombol-kontrol-hp:nth-of-type(4n+4){--c:#17a873;--d:#0b5c3f}
@@ -268,7 +265,7 @@ body[data-tampilan="controller"] #bilah-alat{display:none}
 #alat-hp{display:none;position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:60;gap:8px}
 body[data-tampilan="controller"] #alat-hp{display:flex}
 body:not([data-tampilan="controller"]) #lembar-hp{display:none}
-#alat-hp button,#lembar-hp button{background:linear-gradient(#ffffff22,#0000),#3b3490;color:#fff;padding:11px 14px;font-weight:700;font-size:14px}
+#alat-hp button,#lembar-hp button{background:#26262b;color:#fff;padding:11px 14px;font-weight:700;font-size:14px}
 #lembar-hp{position:fixed;inset:0;z-index:75;background:#0d0b1ff7;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:10px;color:#fff}
 #lembar-hp>*,#daftar-hp>button{flex:none}
 #daftar-hp{display:flex;flex-direction:column;gap:8px}
@@ -289,6 +286,42 @@ body[data-tampilan="controller"]:has(#ctrl-mode-badge:not(:empty)) #ctrl-pesan-s
 #permintaan p{width:100%;font-weight:700;font-size:18px;overflow-wrap:anywhere}
 #permintaan button{flex:1;padding:12px;font-weight:800;background:#e8434f;color:#fff}
 #permintaan button:last-child{background:#17a873}
+</style>
+<style>body:not([data-tampilan="host"]) #bilah-alat,body:not([data-tampilan="controller"]) #ping{display:none}</style>
+<style>
+/* Tema tunggal: netral, satu warna aksen */
+:root{--latar:#111113;--kartu:#19191c;--garis:#2c2c31;--aksen:#ffb224}
+body,body[data-tampilan="controller"]{background:var(--latar)!important}
+h1{font-size:clamp(30px,5vw,54px)!important;line-height:1.08!important;letter-spacing:-.025em;max-width:16ch}
+.permukaan-1{background:var(--kartu)!important;border-radius:14px!important}.permukaan-2{background:#222226!important}
+.garis-batas{border-color:var(--garis)!important}
+button{border-radius:10px!important}
+#btn-pilih-host{background:var(--aksen)!important;color:#1b1200!important}
+#btn-pilih-controller{background:transparent!important;color:#f4f4f5!important;border:1px solid #4a4a52!important}
+#bilah-alat button,#ping,#alat-hp button,#lembar-hp button{background:#26262b;border:1px solid #3a3a41;color:#f4f4f5}
+#lembar-hp{background:#111113fa}#permintaan>div,.reaksi{background:#222226;border-color:var(--aksen)}
+#cari-game{background:var(--kartu);border-color:var(--garis)}
+.pad-arah .tombol-kontrol-hp{--c:#34343b;--d:#1d1d21}
+.stik{background:#1d1d21!important;border:2px solid #44444c!important;box-shadow:none}
+.kenop{background:var(--aksen)!important;box-shadow:0 4px 0 #9a6700}
+:focus-visible{outline-color:var(--aksen)!important}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Tema konsol: empat warna tombol gamepad, bentuk tegas */
+:root{--latar:#12131a;--kartu:#1b1d27;--garis:#31344a;--m:#ff5d5d;--b:#4aa8ff;--k:#ffc83d;--h:#3ecf8e;--aksen:#ffc83d}
+body,body[data-tampilan="controller"]{background:radial-gradient(#ffffff0d 1px,transparent 1.5px) 0 0/22px 22px,var(--latar)!important}
+h1,h2,#btn-pilih-host,#btn-pilih-controller,.tombol-kontrol-hp,#permintaan p,#papan{font-family:"Chakra Petch",system-ui,sans-serif!important}
+.permukaan-1{box-shadow:0 5px 0 #0b0c11;border:2px solid var(--garis)!important}
+#btn-pilih-host,#btn-pilih-controller{min-height:68px;font-size:18px!important;border:0!important}
+#btn-pilih-host{background:var(--k)!important;box-shadow:0 6px 0 #9c7410}
+#btn-pilih-controller{background:var(--b)!important;color:#06182c!important;box-shadow:0 6px 0 #1f5f9e}
+#btn-pilih-host:active,#btn-pilih-controller:active{transform:translateY(5px);box-shadow:0 1px 0 #0b0c11}
+#lambang{display:grid;grid-template:repeat(3,22px)/repeat(3,22px);gap:3px;margin-bottom:22px}
+#lambang i{border-radius:50%;background:var(--c);box-shadow:0 4px 0 #0008}
+#lambang i:nth-child(1){grid-area:1/2;--c:var(--k)}#lambang i:nth-child(2){grid-area:2/1;--c:var(--b)}#lambang i:nth-child(3){grid-area:2/3;--c:var(--m)}#lambang i:nth-child(4){grid-area:3/2;--c:var(--h)}
+#daftar-game-bawaan>*{border-top:4px solid var(--b)!important}
+#daftar-game-bawaan>*:nth-child(4n+2){border-top-color:var(--m)!important}#daftar-game-bawaan>*:nth-child(4n+3){border-top-color:var(--h)!important}#daftar-game-bawaan>*:nth-child(4n+4){border-top-color:var(--k)!important}
 </style>
 </head>
 <body>
@@ -3323,6 +3356,8 @@ Prioritaskan gameplay yang benar-benar berfungsi dan kompatibel dengan MabarHost
     const rapikanStatus = () => { pil.style.visibility = pil.textContent.includes("Menunggu host") ? "hidden" : ""; };
     new MutationObserver(rapikanStatus).observe(pil, { childList: true, characterData: true, subtree: true });
     rapikanStatus();
+
+    $("btn-pilih-host").closest("div").before(Object.assign(document.createElement("div"), { id: "lambang", innerHTML: "<i></i><i></i><i></i><i></i>", ariaHidden: "true" }));
 
     // Boot
     window.addEventListener("DOMContentLoaded", async () => {
