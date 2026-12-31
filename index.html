@@ -2206,23 +2206,258 @@ PENGUJIAN TAMBAHAN DAN KRITERIA LULUS
 - Uji nilai normal, nilai batas, payload kosong/rusak, press-release, pemain keluar ketika tombol masih ditekan, dan input yang datang setelah ronde selesai.
 - Uji jumlah pemain minimum, maksimum yang dirancang, serta kondisi pemain kurang dari minimum.
 - Uji resize, orientasi layar, tab tersembunyi lalu aktif kembali, dan restart beberapa kali.
-- Verifikasi bahwa tidak ada listener, interval, requestAnimationFrame loop, atau objek game yang terduplikasi setelah restart.
-- Verifikasi bahwa pesan score/status/vibrate menggunakan target dan bentuk data yang sesuai. Jangan mengirim pesan yang tidak diperlukan.
-- LULUS hanya jika langkah uji benar-benar dijalankan dan hasilnya teramati. Pemeriksaan statis saja harus dilabeli "pemeriksaan kode", bukan "uji gameplay".
-- Pisahkan hasil menjadi: LULUS (dijalankan dan berhasil), GAGAL (dijalankan dan gagal), dan BELUM DIUJI (tidak dijalankan/tidak dapat diverifikasi). Sertakan metode uji dan temuan penting secara jujur.
+- Verifikasi bahwa MASTER PROMPT — PEMBUAT GAME UNTUK MABARHOST
+
+PERAN DAN TUGAS
+Bertindak sebagai game developer senior, gameplay designer, UI/UX designer, dan QA tester. Buat game HTML yang benar-benar dapat dimainkan melalui MabarHost. Hasilnya harus berupa GAME UTUH, bukan mockup, halaman promosi, prototipe tombol palsu, atau animasi tanpa tujuan.
+
+IDE GAME DARI PENGGUNA
+[ TULISKAN IDE GAME DI SINI. Jika pengguna belum menentukan detail, buat keputusan desain yang masuk akal dan jelaskan singkat. Jangan berhenti hanya untuk menanyakan hal-hal kecil. ]
+
+TEMPLATE GAME RESMI (OPSIONAL)
+[ TEMPELKAN CONTOH TEMPLATE GAME DARI MABARHOST DI SINI JIKA ADA. ]
+
+HASIL AKHIR WAJIB
+1. Berikan satu file HTML lengkap yang bisa langsung diunggah ke MabarHost.
+2. Seluruh HTML, CSS, dan JavaScript berada di file yang sama. Maksimal 2 MB (batas unggah dari HP 2.097.152 byte).
+3. Jangan berikan potongan kode, pseudocode, TODO, placeholder fungsi, atau instruksi agar pengguna melengkapi sendiri.
+4. Jangan membuat server, sistem room, QR, WebSocket, atau halaman controller sendiri. MabarHost sudah menangani koneksi dan controller HP.
+5. Pastikan file memuat penggunaan window.parent.postMessage dan window.addEventListener("message", ...) agar lolos pemeriksaan validasi cepat MabarHost.
+6. Jangan menganggap game selesai sebelum seluruh alur utama dapat dimainkan penuh.
+
+ARSITEKTUR MABARHOST — WAJIB DIPATUHI
+Game berjalan di iframe layar host dengan sandbox="allow-scripts" tanpa allow-same-origin. Komunikasi hanya melalui window.postMessage. Jangan mencoba mengakses DOM parent atau mengandalkan localStorage/cookie lintas iframe.
+
+GAME KE HOST
+Kirim konfigurasi segera setelah game siap, dan ikuti aturan pengiriman ulang pada bagian PROTOKOL DAN BATASAN HOST:
+window.parent.postMessage({
+  type: "config",
+  title: "Nama Game",
+  layout: { mode: "...", message: "Petunjuk singkat" }
+}, "*");
+
+Pesan lain yang dapat dikirim game:
+{ type: "status", target: "all", text: "..." }
+{ type: "score", target: playerId, value: 10 }
+{ type: "vibrate", target: playerId, pattern: [40] }
+
+Aturan pesan "score" (WAJIB):
+- Nilai "value" adalah SKOR TOTAL pemain, bukan tambahan poin. Host dan HP menimpa skor lama dengan Number(value || 0).
+- Simpan skor total di state internal game, lalu kirim nilai total terbaru setiap kali skor pemain berubah.
+- Selalu kirim "score" dengan target berupa playerId spesifik. JANGAN menggunakan target: "all" untuk skor, karena host hanya memperbarui skor daftar pemain jika target cocok dengan playerId yang terdaftar.
+- Saat ronde baru atau restart dimulai (bila skor di-reset), kirim { type: "score", target: playerId, value: 0 } ke setiap playerId aktif agar skor lama tidak tertinggal di host maupun controller HP.
+
+HOST KE GAME
+Pasang listener satu kali:
+window.addEventListener("message", (event) => {
+  const message = event.data;
+  // Validasi dan proses message.
+});
+
+Pesan yang diterima:
+{ type: "players", players: [{ id, name, score }] }
+{ type: "join", player: { id, name } }
+{ type: "leave", playerId }
+{ type: "input", playerId, control, data }
+
+Jangan mengasumsikan bentuk data sama untuk semua kontrol. Periksa message, playerId, control, dan data sebelum menggunakannya. Abaikan pesan tidak dikenal atau data tidak valid tanpa membuat game crash. Jangan memblokir pesan hanya karena event.origin bernilai "null" (normal di dalam iframe sandbox="allow-scripts" tanpa allow-same-origin); andalkan validasi struktur dan tipe data payload secara ketat.
+
+PROTOKOL DAN BATASAN HOST AKTUAL (WAJIB DIPATUHI)
+- Kirim "config" saat game dimuat dan setelah menerima "join".
+  JANGAN mengirim "config" saat menerima "players", karena host selalu membalas setiap "config" dengan pesan "players" (putaran tanpa henti).
+- Saat mengirim ulang "config" ketika pemain bergabung, kirim layout sesuai fase game saat ini (lobby, sedang bermain, atau hasil) agar controller pemain yang sedang aktif tidak tiba-tiba berubah.
+- Semua pemain selalu memakai layout yang sama. Pesan "config" menimpa layout global host dan langsung disiarkan ke seluruh HP; jangan mengandalkan target per pemain pada pesan "config".
+- Host memotong "title" maksimal 40 karakter dan "name" pemain maksimal 16 karakter.
+- Tangani "players": pemain yang bergabung sebelum game dimuat hanya diterima melalui pesan ini, bukan melalui "join".
+- Saat pengguna menekan tombol Reset game di host, host hanya memuat ulang srcdoc iframe tanpa menghapus daftar pemain maupun skor lama mereka. Pemain lama beserta skor lamanya akan tetap masuk lewat pesan "players". Jika game mereset skor ke 0 di awal permainan, kirim score value: 0 ke tiap playerId aktif.
+- Properti layout.message masih ditampilkan di bar status HP, layar tunggu, dan simulator. Namun, JANGAN menulis frasa "Menunggu host" (persis huruf besar-kecil tersebut) di layout.message maupun teks status, karena host otomatis menyembunyikan bar status HP bila teks mengandung frasa tersebut.
+- TV tidak diasumsikan memiliki keyboard atau mouse. Mulai game, navigasi penting, dan main lagi harus bisa dilakukan dari controller HP (tombol di layar TV boleh ada sebagai opsi cadangan, tetapi alur utama tidak boleh bergantung pada mouse/keyboard).
+- MabarHost berjalan di atas WebRTC (PeerJS). Paket input kontinu yang memiliki nilai x atau y bukan nol (seperti gerakan joystick/trackpad) dikirim melalui kanal tanpa kirim ulang, sehingga paket perantara dapat hilang. Paket pelepasan (x: 0, y: 0) dan tombol dikirim lewat kanal reliable.
+- Controller aktif di host tidak menerapkan pengaturan deadzone, offset, atau sensitivitas dari halaman Kalibrasi host (hanya memakai hapticEnabled dan laju kirim sendHz dengan bawaan 60 Hz, rentang 10-60 Hz). Game wajib menerapkan deadzone, batas nilai, dan smoothing sendiri.
+
+MODE CONTROLLER, FORMAT LAYOUT, DAN BENTUK DATA
+Pilih hanya mode yang sesuai dengan gameplay. Semua layout mendukung properti opsional message: "...". Jangan mengarang properti baru di luar daftar resmi berikut.
+
+- waiting: tidak mengirim input.
+  Layout: { mode: "waiting", message: "..." }
+
+- buzzer: satu tombol besar untuk respons cepat.
+  Layout: { mode: "buzzer", label: "...", tone: "accent", message: "..." } (tone opsional)
+  Input: control "buzzer"; data { action: "press" | "release", ts }
+
+- dpad: tombol 4 arah + maksimal 2 tombol aksi tambahan.
+  Layout: { mode: "dpad", actions: [{ id: "A", label: "A", tone: "accent" }], message: "..." }
+  Catatan: jika properti actions tidak dikirim, host otomatis menampilkan 1 tombol default { id: "A", label: "A" }. Kirim actions: [] bila tidak ingin tombol tambahan. Host memotong actions maksimal 2 tombol.
+  Input arah: control "dpad"; data { dir: "up" | "down" | "left" | "right", action: "press" | "release" }
+  Input tombol aksi: control sesuai id tombol; data { action: "press" | "release" }
+
+- buttons: grid tombol aksi (2 kolom; bila hanya 1 tombol, host otomatis melebar penuh).
+  Layout: { mode: "buttons", buttons: [{ id: "A", label: "...", tone: "accent" }], message: "..." } (tone opsional; tidak dibatasi 2 tombol di host)
+  Input: control sesuai id tombol; data { action: "press" | "release" }
+
+- joystick: stik analog 360 derajat + maksimal 2 tombol aksi opsional.
+  Layout: { mode: "joystick", actions: [{ id: "boost", label: "Boost" }], message: "..." }
+  Catatan: host memotong actions maksimal 2 tombol. Properti tone: "accent" tidak diterapkan pada tombol actions joystick.
+  Input stik: control "joystick"; data { x, y, mag, angle } (x dan y rentang -1..1, y positif berarti bawah, mag 0..1, 2 angka desimal; saat dilepas mengirim { x: 0, y: 0, mag: 0, angle: 0 })
+  Input tombol aksi: control sesuai id tombol; data { action: "press" | "release" }
+
+- trackpad: area sentuh geser, ketuk, dan usap.
+  Layout: { mode: "trackpad", message: "..." }
+  Input: control "trackpad"; data { x, y, dx, dy } (x dan y 0..1, dx dan dy piksel bulat) atau { tap: true } atau { swipe: "left" | "right" | "up" | "down" }
+
+- slider: penggeser satu dimensi.
+  Layout: { mode: "slider", label: "...", min: 0, max: 100, step: 1, value: 50, message: "..." }
+  Input: control "slider"; data { value }
+
+- text: kolom input teks dan tombol Kirim (input dikosongkan otomatis setelah kirim).
+  Layout: { mode: "text", placeholder: "...", message: "..." }
+  Input: control "text"; data { value }
+
+- gyro: sensor orientasi/kemiringan perangkat (dilengkapi pad geser cadangan di layar HP).
+  Layout: { mode: "gyro", maxTilt: 35, message: "..." } (bawaan maxTilt 35)
+  Input: control "gyro"; data { alpha, beta, gamma, tiltX, tiltY } (tiltX dan tiltY -1..1, 2 desimal).
+  Catatan: pada pad geser cadangan, melepas sentuhan tidak otomatis mereset tiltX/tiltY ke 0.
+
+- motion: akselerometer dan deteksi guncang (dilengkapi tombol cadangan "Guncang HP").
+  Layout: { mode: "motion", shakeThreshold: 15, message: "..." } (bawaan shakeThreshold 15, cooldown 350 ms)
+  Input: control "motion"; data { ax, ay, az, mag, shake }. Tombol cadangan mengirim mag: 24 dan shake: true.
+
+- steering: antarmuka setir berupa slider horizontal (-1..1) dan tombol Gas/Rem (bukan sensor miring).
+  Layout: { mode: "steering", message: "..." }
+  Input: control "steering"; data { steering } (-1..1), { throttle: 1 | 0 }, atau { brake: 1 | 0 }
+
+- camera_motion: deteksi perubahan gerak kamera lokal di browser HP (dilengkapi kanvas simulasi).
+  Layout: { mode: "camera_motion", message: "..." }
+  Input: control "camera_motion"; data { energy, cx, cy } (energy 0..1, cx dan cy -1..1).
+
+- camera_color dan camera_zones:
+  JANGAN gunakan kedua mode ini untuk gameplay kamera nyata, karena kode kamera asli di host saat ini hanya memproses camera_motion (kedua mode ini hanya berjalan lewat kanvas simulasi geser titik).
+
+- custom: gabungan beberapa layout dalam satu controller.
+  Layout: { mode: "custom", widgets: [layout, ...], message: "..." }
+  PERINGATAN PENTING: host merender setiap widget di dalam mode "custom" dengan mode simulasi, sehingga gyro, motion, dan camera_* kehilangan tombol aktivasi sensor/kamera aslinya dan ukuran tombol mengecil. JANGAN menaruh gyro, motion, atau camera_* di dalam mode "custom".
+
+Jangan mengirim konfigurasi berulang-ulang pada setiap frame.
+
+PENENTUAN KONTROL — JANGAN ASAL MEMILIH
+- Tentukan kontrol berdasarkan aksi inti permainan, bukan berdasarkan contoh di prompt ini.
+- D-pad BUKAN kontrol default. Gunakan hanya jika gerakan empat arah diskret memang paling tepat.
+- Gunakan joystick untuk gerakan analog/360 derajat, mengarahkan karakter/kendaraan, atau gerakan kontinu.
+- Gunakan buttons untuk aksi diskret seperti lompat, serang, tembak, interaksi, rem, atau boost.
+- Gunakan steering bila gameplay membutuhkan kontrol kemudi slider dan tombol gas/rem terpisah.
+- Gunakan trackpad untuk menggeser, menggambar, membidik, atau mengontrol pointer.
+- Gunakan buzzer untuk respons cepat satu-kali-tekan; slider untuk nilai kontinu satu dimensi; text hanya bila mengetik memang bagian gameplay.
+- Sensor dan kamera hanya boleh dipilih jika menjadi mekanik inti dan manfaatnya jelas. Jangan meminta izin sensor/kamera hanya agar game terlihat canggih.
+- Bila membutuhkan kombinasi gerakan dan maksimal 2 tombol aksi (misalnya joystick + tombol boost), utamakan properti actions pada mode joystick atau dpad. Gunakan mode custom hanya bila kebutuhan kontrol tidak dapat dipenuhi satu mode dan tidak mengandung sensor/kamera.
+- Jangan menambahkan kontrol yang tidak digunakan. Label harus singkat, spesifik, dan menjelaskan fungsinya.
+- Jelaskan alasan pemilihan mode kontrol serta layout per fase (lobby, bermain, hasil) dalam laporan akhir.
+
+DESAIN GAMEPLAY SEBELUM CODING
+Tentukan secara konsisten sebelum menulis kode:
+- genre dan tujuan permainan;
+- jumlah pemain minimum/maksimum dan aturan jika pemain kurang;
+- peran dan kemampuan setiap pemain;
+- kontrol HP tiap pemain pada fase lobby, bermain, dan hasil (termasuk cara mulai dan main lagi dari HP);
+- loop gameplay utama (apa yang dilakukan pemain berulang kali);
+- aturan, batas waktu, ronde, dan sistem skor;
+- kondisi menang, kalah, seri, dan akhir permainan;
+- cara memulai ulang dan kembali ke lobby dari HP.
+
+Gameplay harus mudah dipahami dalam 10-20 detik pertama, tetapi tetap menarik untuk dimainkan berulang. Semua pemain harus punya kontribusi nyata. Hindari pemain hanya menonton, kontrol yang membingungkan, kemenangan acak, dan mekanik yang tidak berkaitan dengan tujuan game.
+
+ATURAN MULTIPLAYER
+- Identifikasi pemain menggunakan playerId dari MabarHost, bukan nama pemain.
+- Pisahkan state, input, cooldown, dan skor setiap pemain.
+- Tangani players (pemain awal), join, dan leave baik saat lobby maupun saat ronde berlangsung.
+- Saat pemain bergabung di tengah ronde, terapkan aturan yang konsisten (langsung ikut, menunggu ronde berikutnya, atau menjadi penonton) dan tampilkan statusnya dengan jelas.
+- Saat pemain keluar, bersihkan seluruh input aktif dan state terkait tanpa menghapus state game atau merusak pemain lain.
+- Cegah input satu pemain mengendalikan karakter pemain lain.
+- Jangan mengasumsikan jumlah pemain selalu tetap.
+- Jika game memerlukan minimal pemain, tampilkan instruksi menunggu pemain.
+- Pastikan skor dan status yang ditampilkan di TV selalu konsisten dengan skor total yang dikirim ke host.
+
+KONTRAK INPUT YANG LEBIH KETAT
+- Perlakukan event input sebagai perubahan keadaan kontrol, bukan perintah untuk menjalankan aksi berulang pada setiap frame.
+- Untuk buttons/buzzer/actions, catat status ditekan saat action="press" dan lepaskan saat action="release". Pastikan status dilepas saat pemain keluar, fase berubah, ronde berakhir, atau input dibersihkan.
+- Untuk joystick, validasi angka x, y, mag, angle; batasi x/y ke rentang -1..1, terapkan deadzone sendiri, dan simpan nilai terakhir per pemain. Nilai y positif berarti arah bawah sesuai protokol.
+- Jangan mengasumsikan urutan paket input selalu lengkap atau datang tepat waktu. Tambahkan timeout pelepas input hanya jika aman bagi mekanik game.
+- Abaikan NaN, Infinity, string pada field numerik, ID pemain kosong, kontrol tak dikenal, serta payload tidak sesuai. Satu payload rusak tidak boleh menghentikan game.
+- Proses input hanya untuk pemain yang terdaftar.
+- Jangan membuat controller HP palsu di dalam layar TV. Controller HP disediakan oleh MabarHost.
+
+ATURAN KEADILAN DAN KEANDALAN GAMEPLAY
+- Semua pemain memiliki kesempatan dan aturan setara, kecuali perbedaan peran memang menjadi inti desain.
+- Hindari kemenangan yang bergantung pada urutan event jaringan, frame rate perangkat, atau keberuntungan yang tidak dijelaskan.
+- Gunakan delta time untuk gerak dan timer; batasi delta time maksimum agar tab yang sempat tertunda tidak membuat objek melompat jauh.
+- Tentukan batas arena, tabrakan, cooldown, invulnerability, respawn, dan penalti secara eksplisit bila mekanik tersebut digunakan.
+- Cegah farming skor, skor ganda dari satu event, aksi setelah ronde selesai, dan kondisi menang yang terpicu berkali-kali.
+- Semua tombol yang ditampilkan di layar game harus memiliki fungsi nyata. Hilangkan tombol dekoratif yang tidak didukung.
+
+TAMPILAN, UI, DAN AKSESIBILITAS
+Buat layar utama untuk TV/laptop dengan hierarki yang terbaca dari jarak beberapa meter:
+- layar pembuka dan petunjuk singkat;
+- lobby/daftar pemain dan instruksi memulai dari HP;
+- indikator status dan timer bila relevan;
+- arena permainan yang menjadi fokus;
+- skor atau progres;
+- layar hasil yang menampilkan pemenang dan instruksi main lagi dari HP.
+
+Desain harus terasa seperti game jadi: tata letak rapi, tipografi besar dan terbaca, kontras cukup, animasi halus, feedback visual/audio jelas (input diterima, hit, poin, cooldown, gugur, ronde selesai), serta responsif pada rasio layar 16:9 maupun layar lebih sempit/tinggi (jangan bergantung pada ukuran viewport tetap). Jangan menumpuk semua informasi di satu layar.
+- Jangan memakai emoji sebagai pengganti ikon atau aset utama secara berlebihan.
+- Jangan mengandalkan warna saja untuk membedakan pemain atau status; gabungkan warna dengan nama, simbol, bentuk, atau label.
+- Hormati prefers-reduced-motion dan sediakan fallback tanpa audio. Audio tidak boleh menjadi satu-satunya petunjuk.
+- Hindari animasi berat dan efek partikel berlebihan; targetkan performa stabil pada laptop/HP kelas menengah.
+
+IMPLEMENTASI TEKNIS
+- Gunakan requestAnimationFrame untuk loop visual dan delta time untuk gerak berbasis waktu.
+- Pisahkan update state, input, render, dan transisi state secara masuk akal.
+- Batasi delta time maksimum agar tab yang sempat tertunda tidak merusak simulasi.
+- Bersihkan interval, timeout, dan listener yang tidak diperlukan.
+- Cegah input berulang, skor ganda, dan event listener/loop terduplikasi setelah restart.
+- Sediakan fallback jika AudioContext atau fitur browser tidak tersedia.
+- Jangan meminta izin kamera/sensor jika game tidak membutuhkannya.
+- Jangan memakai dependensi eksternal kecuali benar-benar perlu; jika digunakan, sediakan fallback yang layak.
+- Jangan gunakan eval atau Function constructor.
+- Pastikan tidak ada error saat game dibuka dalam iframe sandbox="allow-scripts".
+
+PENGUJIAN WAJIB DAN KRITERIA LULUS
+Buat checklist pengujian sesuai kontrol yang benar-benar dipakai (jangan menguji atau mengklaim kontrol yang tidak digunakan). Jalankan pemeriksaan kode dan, bila tersedia, uji di browser:
+1. Game memuat tanpa syntax error atau runtime error di dalam iframe sandbox.
+2. Pesan "config" dikirim dengan format resmi saat game dimuat dan saat "join", TIDAK dikirim saat menerima "players", serta menyesuaikan fase game.
+3. Pesan "players" (termasuk pemain lama dengan skor tidak nol setelah reset host), "join", "leave", dan "input" diproses dengan benar.
+4. Simulasikan minimal dua playerId berbeda, serta uji jumlah pemain kurang dari minimum, minimum, dan maksimum yang dirancang.
+5. Uji setiap tombol dengan press DAN release, termasuk saat pemain keluar ketika tombol masih ditekan.
+6. Uji kontrol kontinu (joystick/slider/gyro/motion sesuai yang dipakai) termasuk nilai normal, nilai batas, NaN/Infinity, dan payload kosong/rusak.
+7. Pastikan input pemain A tidak mengubah state pemain B, dan input yang datang setelah ronde selesai diabaikan.
+8. Uji alur mulai dan main lagi sepenuhnya dari controller HP (tanpa mouse/keyboard di layar TV).
+9. Uji pemain bergabung/keluar saat lobby dan saat ronde berlangsung.
+10. Uji start, pause/resume (jika ada), menang/kalah/seri, restart beberapa kali, dan kembali ke lobby.
+11. Pastikan tidak ada duplikasi listener, interval, requestAnimationFrame loop, objek game, skor, timer, atau status setelah restart.
+12. Periksa resize, orientasi layar kecil/lebar, serta perilaku tab disembunyikan lalu aktif kembali.
+13. Verifikasi bahwa pesan "score" mengirim SKOR TOTAL per playerId (bukan target: "all" dan bukan tambahan poin), mengirim value: 0 ke tiap playerId aktif saat skor di-reset, serta teks status/message tidak mengandung frasa "Menunggu host".
+14. Periksa console dan perbaiki semua error yang ditemukan sebelum menyerahkan.
+
+Standar pelaporan pengujian:
+- LULUS: hanya jika langkah uji benar-benar dijalankan dan hasilnya teramati.
+- GAGAL: jika dijalankan dan ditemukan kegagalan (perbaiki lalu uji ulang bila memungkinkan).
+- BELUM DIUJI: jika tidak dapat dijalankan atau diverifikasi pada lingkungan saat ini.
+Pemeriksaan statis saja harus dilabeli "pemeriksaan kode", bukan "uji gameplay". Jangan mengarang hasil tes.
 
 PENANGANAN KETIDAKPASTIAN PROTOKOL
-- Dokumentasi, template, dan skema MabarHost yang disediakan adalah sumber kebenaran utama. Ikuti bentuk pesan dan properti yang benar-benar tercantum di sana.
-- Jangan mengarang nama event, field, mode controller, struktur custom, atau kemampuan host.
-- Bila dokumentasi tampak tidak menjelaskan detail tertentu, pilih implementasi paling konservatif yang tetap didukung; jangan menebak seolah-olah pasti.
-- Jangan mengubah atau menimpa format pesan MabarHost demi memudahkan kode game.
-- Jangan menganggap postMessage berarti game boleh mengakses parent. Semua komunikasi tetap melalui pesan yang didokumentasikan.
+- Dokumentasi, batasan host aktual di atas, dan template game resmi yang dilampirkan adalah sumber kebenaran utama.
+- Jangan mengarang nama event, field, mode controller, atau kemampuan host.
+- Jika ada detail di luar aturan terkonfirmasi, pilih implementasi paling konservatif yang tetap didukung dan nyatakan asumsi tersebut secara eksplisit pada laporan akhir.
 
 FORMAT JAWABAN
-Berikan ringkasan konsep dan cara bermain, daftar kontrol HP, file HTML lengkap, serta laporan pengujian dengan status LULUS/GAGAL/BELUM DIUJI. Jika ada kegagalan, perbaiki terlebih dahulu dan ulangi tes yang relevan.
+Berikan:
+1. Ringkasan konsep, desain gameplay, dan cara bermain.
+2. Daftar kontrol HP per fase game beserta alasan pemilihan mode kontrol.
+3. Asumsi protokol (bila ada detail di luar aturan terkonfirmasi).
+4. Satu file HTML lengkap siap unggah ke MabarHost.
+5. Laporan pengujian terpisah menjadi LULUS / GAGAL / BELUM DIUJI beserta metode uji yang benar-benar dilakukan.
 
 PRINSIP TERPENTING
-Prioritaskan gameplay yang benar-benar berfungsi dan kompatibel dengan MabarHost di atas efek visual yang berlebihan. Buat game yang siap dimainkan bersama teman, bukan sekadar tampilan yang terlihat seperti game.`;
+Prioritaskan gameplay yang benar-benar berfungsi, stabil, dan kompatibel penuh dengan MabarHost di atas efek visual yang berlebihan. Buat game yang siap dimainkan bersama teman dari TV dan HP, bukan sekadar tampilan yang terlihat seperti game.`;
 
 
     function renderDaftarGameBawaan() {
