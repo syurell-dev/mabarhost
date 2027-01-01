@@ -169,4 +169,4 @@ window.addEventListener("message", (event) => {
 
 ## Lisensi
 
-Belum ditentukan. Tambahkan file `LICENSE` (misalnya MIT) sesuai kebutuhan repositori.
+Proyek ini dirilis di bawah lisensi [MIT](LICENSE).
