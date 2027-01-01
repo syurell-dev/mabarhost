@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 200" width="800" height="200" role="img" aria-label="Banner MabarHost">
+  <defs>
+    <clipPath id="card">
+      <rect x="2" y="2" width="796" height="196" rx="24" />
+    </clipPath>
+    <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="11" cy="11" r="1.4" fill="#ffffff" fill-opacity="0.06" />
+    </pattern>
+  </defs>
+
+  
+  <g clip-path="url(#card)">
+    <rect x="0" y="0" width="800" height="200" fill="#12131a" />
+    <rect x="0" y="0" width="800" height="200" fill="url(#grid)" />
+    <rect x="0" y="0" width="200" height="6" fill="#4aa8ff" />
+    <rect x="200" y="0" width="200" height="6" fill="#ff5d5d" />
+    <rect x="400" y="0" width="200" height="6" fill="#3ecf8e" />
+    <rect x="600" y="0" width="200" height="6" fill="#ffc83d" />
+  </g>
+  <rect x="2" y="2" width="796" height="196" rx="24" fill="none" stroke="#31344a" stroke-width="4" />
+
+  
+  <g transform="translate(46, 21) scale(0.62)">
+    <rect x="114" y="180" width="28" height="26" fill="#26293a" />
+    <rect x="78" y="208" width="100" height="12" rx="6" fill="#0b0c11" />
+    <rect x="78" y="202" width="100" height="12" rx="6" fill="#31344a" />
+    <rect x="86" y="204" width="84" height="3" rx="1.5" fill="#4c5175" />
+
+    <rect x="30" y="52" width="196" height="142" rx="28" fill="#0b0c11" />
+    <rect x="30" y="42" width="196" height="142" rx="28" fill="#1b1d27" stroke="#3d415c" stroke-width="6" />
+    <rect x="46" y="58" width="164" height="110" rx="18" fill="#0e0f15" />
+
+    <circle cx="128" cy="113" r="27" fill="none" stroke="#1b1d27" stroke-width="14" />
+    <path d="M64 58 H114 L74 168 H64 A18 18 0 0 1 46 150 V76 A18 18 0 0 1 64 58 Z" fill="#ffffff" fill-opacity="0.03" />
+
+    <circle cx="128" cy="89" r="15" fill="#9c7410" />
+    <circle cx="128" cy="84" r="15" fill="#ffc83d" />
+    <circle cx="123" cy="79" r="4" fill="#ffffff" fill-opacity="0.38" />
+
+    <circle cx="101" cy="116" r="15" fill="#1f5f9e" />
+    <circle cx="101" cy="111" r="15" fill="#4aa8ff" />
+    <circle cx="96" cy="106" r="4" fill="#ffffff" fill-opacity="0.35" />
+
+    <circle cx="155" cy="116" r="15" fill="#9e2a2a" />
+    <circle cx="155" cy="111" r="15" fill="#ff5d5d" />
+    <circle cx="150" cy="106" r="4" fill="#ffffff" fill-opacity="0.35" />
+
+    <circle cx="128" cy="143" r="15" fill="#1b754c" />
+    <circle cx="128" cy="138" r="15" fill="#3ecf8e" />
+    <circle cx="123" cy="133" r="4" fill="#ffffff" fill-opacity="0.35" />
+  </g>
+
+  
+  <text x="234" y="100" font-family="&#39;Chakra Petch&#39;, &#39;Segoe UI&#39;, system-ui, -apple-system, sans-serif" font-size="68" font-weight="700" letter-spacing="-1.5"><tspan fill="#f4f4f5">Mabar</tspan><tspan fill="#ffc83d">Host</tspan></text>
+  <text x="237" y="132" font-family="&#39;IBM Plex Sans&#39;, &#39;Segoe UI&#39;, system-ui, -apple-system, sans-serif" font-size="20" font-weight="500" fill="#a1a1aa">Peluncur game mabar HTML • TV + Controller HP</text>
+  <text x="237" y="158" font-family="&#39;IBM Plex Mono&#39;, ui-monospace, SFMono-Regular, monospace" font-size="13" font-weight="500" letter-spacing="0.8" fill="#71717a">WEBRTC P2P  •  15 MODE CONTROLLER  •  SINGLE FILE</text>
+</svg>

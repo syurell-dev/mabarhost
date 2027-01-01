@@ -1,4 +1,6 @@
-# MabarHost
+<p align="center">
+  <img src="logo-banner.svg" alt="MabarHost" width="800" />
+</p>
 
 **MabarHost** adalah peluncur game HTML multiplayer berbasis browser yang berjalan sepenuhnya dalam satu file (`index.html`). Layar besar (TV atau laptop) berperan sebagai **Host**, sementara ponsel setiap pemain berperan sebagai **Controller** yang terhubung langsung melalui kode room 4 karakter atau QR code—tanpa perlu server backend khusus.
 
