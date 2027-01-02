@@ -2,170 +2,181 @@
   <img src="logo-banner.svg" alt="MabarHost" width="800" />
 </p>
 
-**MabarHost** adalah peluncur game HTML multiplayer berbasis browser yang berjalan sepenuhnya dalam satu file (`index.html`). Layar besar (TV atau laptop) berperan sebagai **Host**, sementara ponsel setiap pemain berperan sebagai **Controller** yang terhubung langsung melalui kode room 4 karakter atau QR code—tanpa perlu server backend khusus.
+**MabarHost** adalah peluncur game HTML multiplayer berbasis browser yang berjalan dalam satu file (`index.html`). Layar besar (TV atau laptop) berperan sebagai **Host**, sementara ponsel setiap pemain berperan sebagai **Controller** yang terhubung melalui kode room 4 karakter atau QR code, tanpa server backend khusus.
+
+Repositori ini juga memuat **Game Tester**, penguji otomatis untuk game yang akan dimainkan di MabarHost.
+
+---
+
+## Isi Repositori
+
+| Berkas | Fungsi |
+| :--- | :--- |
+| `index.html` | Situs MabarHost |
+| `penguji/index.html` | Game Tester |
+
+> Simpan penguji di dalam folder `penguji/`. Setiap file `.html` lain di root dianggap sebagai game oleh MabarHost.
 
 ---
 
 ## Fitur Utama
 
 ### Mode Host (TV / Laptop)
-- **Room Instan & QR Code**: Membuat kode room 4 karakter acak (`A–Z`, `2–9` tanpa karakter mirip seperti `0`/`O`/`1`/`I`), QR code, serta tautan gabung otomatis.
-- **Koneksi P2P WebRTC (PeerJS)**: Menghubungkan Host dan HP secara langsung dengan kanal ganda—kanal *reliable* untuk tombol, pelepasan input, dan pesan sistem, serta kanal cepat (*unordered*, `maxRetransmits: 0`) untuk input kontinu seperti joystick atau trackpad.
-- **Unggah & Tempel Kode Game**: Mendukung unggah file `.html`/`.htm` (maks. 2 MB) dengan *drag-and-drop* atau tempel kode HTML langsung.
-- **3 Game Bawaan Siap Main & Unduh**:
-  - **Cerdas Cermat** (`buzzer`): Penekan bel tercepat mendapat poin; ronde baru otomatis setelah 3 detik.
-  - **Balap Tekan** (`buttons`): Pemain pertama yang mencapai 50 tekanan menang; skor otomatis di-reset setelah 5 detik.
-  - **Buru Koin** (`joystick`): Gerakkan karakter dengan joystick untuk mengumpulkan koin.
-- **Pemuatan Otomatis dari GitHub Pages**: Saat di-host di domain `*.github.io`, MabarHost otomatis memindai file `.html`/`.htm` lain di root repositori (selain `index.html`) melalui GitHub API dan menyimpannya ke cache lokal sebagai cadangan saat *rate-limit* atau koneksi bermasalah.
-- **Penyimpanan Game Kustom**: Game yang diunggah atau ditempel dari layar Host disimpan otomatis di `localStorage` (maks. 8 game terbaru) serta dapat diunduh ulang atau dihapus.
-- **Pencarian, Game Acak & Utilitas Panggung**: Dilengkapi kotak pencarian game, tombol *Pilih game acak*, layar penuh, *Wake Lock* (mencegah layar mati saat diklik), papan skor (pintasan keyboard `P`), tombol *Bagikan*, *Reset game*, *Ganti game*, log pesan JSON terlipat (hingga 30 entri terakhir), dan suara notifikasi saat pemain bergabung atau mengirim game.
-- **Persetujuan Game dari HP**: Permintaan game `.html` yang dikirim pemain akan muncul di antrean layar Host (*Terima* / *Tolak*) dan hanya dijalankan di memori sementara (tidak disimpan ke perangkat Host).
-- **Mode Uji 1 Layar**: Menyediakan 2 controller virtual (`Sim P1` dan `Sim P2`) untuk menguji game dan semua mode input langsung di satu layar tanpa perlu HP tambahan.
+- **Room instan dan QR code:** kode room 4 karakter tanpa karakter yang mirip, serta tautan gabung otomatis.
+- **Koneksi P2P WebRTC (PeerJS):** kanal *reliable* untuk tombol dan pesan sistem, serta kanal cepat untuk input kontinu.
+- **Unggah dan tempel kode game:** file `.html`/`.htm` maksimal 2 MB, mendukung *drag-and-drop*.
+- **3 game bawaan:**
+  - **Cerdas Cermat** (`buzzer`): penekan bel tercepat mendapat poin.
+  - **Balap Tekan** (`buttons`): pemain pertama yang mencapai 50 tekanan menang.
+  - **Buru Koin** (`joystick`): kumpulkan koin dengan joystick.
+- **Game dari GitHub Pages:** file `.html`/`.htm` lain di root repositori dimuat otomatis dan disimpan di cache.
+- **Game kustom tersimpan:** maksimal 8 game di `localStorage`, dapat diunduh atau dihapus.
+- **Utilitas:** pencarian, game acak, layar penuh, *Wake Lock*, papan skor (tombol `P`), bagikan, reset dan ganti game, log pesan JSON, serta suara notifikasi.
+- **Persetujuan game dari HP:** kiriman pemain dapat diterima atau ditolak, dan tidak disimpan di perangkat Host.
+- **Mode uji 1 layar:** dua controller virtual tanpa HP tambahan.
 
 ### Mode Controller (HP)
-- **Mobile-First & Reconnect Otomatis**: Gabung lewat kode room dan nama pemain (maks. 16 karakter), lengkap dengan indikator jeda/ping (`ms`) setiap 1,5 detik dan upaya sambung ulang otomatis saat terputus.
-- **15 Mode Input Dinamis**: Tampilan controller HP otomatis menyesuaikan konfigurasi yang dikirim game.
-- **Menu HP Tambahan**:
-  - **Kirim game (`.html`)** ke Host untuk meminta persetujuan (maks. 2 MB).
-  - **Pilih game** langsung dari daftar (khusus pemain pertama yang bergabung).
-  - **Reaksi emoji** (`👍`, `😂`, `🔥`, `👏`) yang tampil melayang di layar Host.
-  - **Layar penuh** untuk kenyamanan bermain.
+- Gabung dengan kode room dan nama (maksimal 16 karakter), dengan indikator jeda dan sambung ulang otomatis.
+- 15 mode input yang menyesuaikan konfigurasi game.
+- Menu tambahan: kirim game, pilih game (pemain pertama), reaksi emoji, dan layar penuh.
 
-### Kalibrasi Sensor & Kamera Lokal
-Halaman khusus untuk menguji dan menyimpan preferensi ke `localStorage`:
-- **Giroskop dan setir**: offset netral, zona mati (*deadzone*), rentang sudut, *smoothing*, dan balik sumbu X/Y.
-- **Gerak dan guncang**: ambang batas guncang, jeda (*cooldown*), dan uji getaran (*haptic*).
-- **Kamera lokal**: pilihan kamera depan/belakang, cermin horizontal, serta uji deteksi gerak, warna target, dan zona virtual (diproses sepenuhnya di browser tanpa mengirim video).
-- **Sentuh dan joystick**: *deadzone* joystick virtual, sensitivitas trackpad, dan laju kirim data (`sendHz`: 15, 20, 30, atau 60 Hz; bawaan 60 Hz).
+### Kalibrasi Sensor dan Kamera
+- **Giroskop dan setir:** posisi netral, *deadzone*, rentang sudut, *smoothing*, dan balik sumbu.
+- **Gerak dan guncang:** ambang guncang, *cooldown*, dan uji getaran.
+- **Kamera lokal:** kamera depan/belakang, cermin, deteksi gerak, warna target, dan zona virtual.
+- **Sentuh dan joystick:** *deadzone*, sensitivitas trackpad, dan laju kirim data (15, 20, 30, atau 60 Hz).
 
-### Alat Pembuat Game & Dokumentasi Built-in
-- Modal **Dokumentasi protokol** langsung di dalam aplikasi (Ringkasan alur, Daftar input & JSON, Template `template-game.html`, dan Checklist validasi).
-- Tombol **Salin petunjuk untuk AI** berisi *master prompt* lengkap untuk membantu merancang dan membangun game HTML baru yang patuh pada protokol MabarHost.
+### Dokumentasi Built-in
+- Modal **Dokumentasi protokol** berisi ringkasan alur, daftar input, template, dan checklist.
+- Tombol **Salin petunjuk untuk AI** berisi *master prompt* pembuatan game.
 
 ---
 
 ## Cara Menggunakan
 
-### 1. Deploy atau Jalankan Secara Lokal
-Karena fitur kamera (`getUserMedia`) dan sensor gerak/giroskop di ponsel mewajibkan konteks aman (**HTTPS** atau **`localhost`**), gunakan salah satu cara berikut:
+### 1. Deploy atau Jalankan Lokal
+Kamera dan sensor ponsel memerlukan **HTTPS** atau **`localhost`**.
 
-- **GitHub Pages (Disarankan)**
-  1. Unggah `index.html` ke root repositori GitHub.
-  2. Aktifkan **Settings → Pages** pada branch utama (`/` root).
-  3. Buka URL GitHub Pages yang dihasilkan. File game `.html` tambahan yang diletakkan di root repositori akan otomatis muncul di daftar game Host.
-
-- **Server Lokal (Contoh)**
+- **GitHub Pages (disarankan):** unggah berkas, lalu aktifkan **Settings → Pages** pada branch utama, folder `/` (root).
+- **Server lokal:**
   ```bash
-  # Menggunakan Python 3
   python3 -m http.server 8000
-
-  # Atau menggunakan Node.js (npx)
+  # atau
   npx serve .
   ```
-  Lalu buka `http://localhost:8000` di browser.
 
-### 2. Memulai Room & Bermain
+### 2. Bermain
 1. Buka MabarHost di TV/laptop, lalu pilih **Layar game (TV / laptop)**.
-2. Minta pemain memindai **QR code**, membuka tautan gabung, atau masuk ke menu **Controller (HP)** dan mengetik kode room 4 karakter.
-3. Pilih game bawaan, game dari repositori, unggah file `.html`, atau tempel kode HTML game.
-4. Untuk mencoba sendiri tanpa HP kedua, klik **Mode uji 1 layar**.
+2. Pemain memindai QR code, membuka tautan gabung, atau memasukkan kode room di **Controller (HP)**.
+3. Pilih game bawaan, game dari repositori, unggah file, atau tempel kode.
 
 ### Parameter URL
-- `?room=KODE&mode=controller` (atau `?room=KODE`) — langsung membuka halaman Controller dengan kode room terisi.
-- `?mode=calibration` — langsung membuka halaman Kalibrasi sensor dan kamera.
+- `?room=KODE&mode=controller` atau `?room=KODE`: membuka Controller dengan kode terisi.
+- `?mode=calibration`: membuka halaman Kalibrasi.
+
+---
+
+## Game Tester
+
+Buka `https://namapengguna.github.io/mabarhost/penguji/`.
+
+1. Pilih atau seret satu berkas game `.html`.
+2. Tunggu sekitar 1–2 menit tanpa berpindah tab.
+3. Baca hasilnya. Jika **TIDAK LOLOS**, tekan **Salin untuk AI** untuk meminta perbaikan.
+
+**Yang diperiksa:**
+- **Kode:** sintaks dan fitur yang diblokir di dalam bingkai game.
+- **Aturan pesan:** `config`, skor, dan susunan kendali.
+- **Pemain:** 8 pemain, serta keluar dan masuk di tengah permainan.
+- **Stabilitas:** reset, galat JavaScript, layar kosong, dan kelancaran animasi.
+
+**Batasan:** lolos uji bukan jaminan 100% kompatibel. Koneksi antarperangkat hanya ditiru, sedangkan aturan main, sensor, kamera, TV, dan HP asli perlu dicoba langsung. Penguji memakai salinan kode MabarHost, sehingga perlu diperbarui jika MabarHost berubah.
 
 ---
 
 ## Protokol Game (`postMessage`)
 
-Setiap game berjalan di dalam `<iframe sandbox="allow-scripts">` (tanpa `allow-same-origin`). Komunikasi antara game dan Host dilakukan murni melalui `window.postMessage`.
+Game berjalan di dalam `<iframe sandbox="allow-scripts">` tanpa `allow-same-origin`.
 
-### Game (iframe) → Host
+### Game → Host
 ```js
-// 1. Konfigurasi controller (kirim saat dimuat & saat menerima 'join')
+// Kirim saat dimuat dan saat menerima 'join'
 window.parent.postMessage({
   type: "config",
-  title: "Nama Game", // dipotong maks. 40 karakter
+  title: "Nama Game", // maks. 40 karakter
   layout: { mode: "buzzer", label: "Tekan", message: "Siap bermain!" }
 }, "*");
 
-// 2. Pesan status ke HP pemain
 window.parent.postMessage({ type: "status", target: "all", text: "Ronde dimulai!" }, "*");
-
-// 3. Perbarui skor TOTAL pemain (wajib gunakan playerId spesifik, bukan "all")
-window.parent.postMessage({ type: "score", target: playerId, value: 10 }, "*");
-
-// 4. Getaran haptic di HP (jika diaktifkan pengguna)
+window.parent.postMessage({ type: "score", target: playerId, value: 10 }, "*"); // skor TOTAL
 window.parent.postMessage({ type: "vibrate", target: playerId, pattern: [40] }, "*");
 ```
 
-### Host → Game (iframe)
+### Host → Game
 ```js
 window.addEventListener("message", (event) => {
   const m = event.data;
   if (!m || typeof m !== "object") return;
-
-  // m.type === "players" -> { players: [{ id, name, score }] }
-  // m.type === "join"    -> { player: { id, name } }
-  // m.type === "leave"   -> { playerId }
-  // m.type === "input"   -> { playerId, control, data }
+  // "players" -> { players: [{ id, name, score }] }
+  // "join"    -> { player: { id, name } }
+  // "leave"   -> { playerId }
+  // "input"   -> { playerId, control, data }
 });
 ```
 
-### Daftar 15 Mode Controller
+### 15 Mode Controller
 
-| Mode | Format `layout` | Format input (`control` & `data`) |
+| Mode | Format `layout` | Input (`control` dan `data`) |
 | :--- | :--- | :--- |
-| `waiting` | `{ mode: "waiting", message? }` | Tanpa input |
-| `buzzer` | `{ mode: "buzzer", label?, tone?, message? }` | `control: "buzzer"` — `{ action: "press" \| "release", ts }` |
-| `dpad` | `{ mode: "dpad", actions?, message? }` (maks. 2 tombol; default 1 tombol `A` jika kosong) | Arah: `control: "dpad"` — `{ dir: "up" \| "down" \| "left" \| "right", action }`; Aksi: `control: id` — `{ action }` |
-| `buttons` | `{ mode: "buttons", buttons: [{ id, label, tone? }], message? }` | `control: id` — `{ action: "press" \| "release" }` |
-| `joystick` | `{ mode: "joystick", actions?, message? }` (maks. 2 tombol aksi) | Stik: `control: "joystick"` — `{ x, y, mag, angle }` (`-1..1`, `y` positif = bawah); Aksi: `control: id` — `{ action }` |
-| `trackpad` | `{ mode: "trackpad", message? }` | `control: "trackpad"` — `{ x, y, dx, dy }`, `{ tap: true }`, atau `{ swipe: "left" \| "right" \| "up" \| "down" }` |
-| `slider` | `{ mode: "slider", label?, min?, max?, step?, value?, message? }` | `control: "slider"` — `{ value }` |
-| `text` | `{ mode: "text", placeholder?, message? }` | `control: "text"` — `{ value }` |
-| `gyro` | `{ mode: "gyro", maxTilt?, message? }` (bawaan `35`) | `control: "gyro"` — `{ alpha, beta, gamma, tiltX, tiltY }` (tersedia pad geser cadangan) |
-| `motion` | `{ mode: "motion", shakeThreshold?, message? }` (bawaan `15`) | `control: "motion"` — `{ ax, ay, az, mag, shake }` (tersedia tombol cadangan *Guncang HP*) |
-| `steering` | `{ mode: "steering", message? }` | `control: "steering"` — `{ steering: -1..1 }`, `{ throttle: 0 \| 1 }`, atau `{ brake: 0 \| 1 }` |
-| `camera_motion` | `{ mode: "camera_motion", message? }` | `control: "camera_motion"` — `{ energy, cx, cy }` |
-| `camera_color` | `{ mode: "camera_color", message? }` | `control: "camera_color"` — `{ x, y, size, found }` *(lihat catatan di bawah)* |
-| `camera_zones` | `{ mode: "camera_zones", zones?, message? }` | `control: "camera_zones"` — `{ activeZones }` *(lihat catatan di bawah)* |
-| `custom` | `{ mode: "custom", widgets: [...], message? }` | Gabungan beberapa widget *(lihat catatan di bawah)* |
+| `waiting` | `{ mode, message? }` | Tanpa input |
+| `buzzer` | `{ mode, label?, tone?, message? }` | `buzzer`: `{ action, ts }` |
+| `dpad` | `{ mode, actions?, message? }` (maks. 2 tombol; tombol `A` jika `actions` tidak dikirim) | `dpad`: `{ dir, action }`; aksi `id`: `{ action }` |
+| `buttons` | `{ mode, buttons: [{ id, label, tone? }], message? }` | `id`: `{ action }` |
+| `joystick` | `{ mode, actions?, message? }` (maks. 2 tombol) | `joystick`: `{ x, y, mag, angle }`; aksi `id`: `{ action }` |
+| `trackpad` | `{ mode, message? }` | `trackpad`: `{ x, y, dx, dy }`, `{ tap }`, atau `{ swipe }` |
+| `slider` | `{ mode, label?, min?, max?, step?, value?, message? }` | `slider`: `{ value }` |
+| `text` | `{ mode, placeholder?, message? }` | `text`: `{ value }` |
+| `gyro` | `{ mode, maxTilt?, message? }` (bawaan 35) | `gyro`: `{ alpha, beta, gamma, tiltX, tiltY }` |
+| `motion` | `{ mode, shakeThreshold?, message? }` (bawaan 15) | `motion`: `{ ax, ay, az, mag, shake }` |
+| `steering` | `{ mode, message? }` | `steering`: `{ steering }`, `{ throttle }`, atau `{ brake }` |
+| `camera_motion` | `{ mode, message? }` | `camera_motion`: `{ energy, cx, cy }` |
+| `camera_color` | `{ mode, message? }` | `camera_color`: `{ x, y, size, found }` |
+| `camera_zones` | `{ mode, zones?, message? }` | `camera_zones`: `{ activeZones }` |
+| `custom` | `{ mode, widgets: [...], message? }` | Gabungan beberapa widget |
 
 ---
 
-## Catatan Penting untuk Pembuat Game
+## Catatan untuk Pembuat Game
 
-- **Hindari loop `config` ↔ `players`**: Setiap kali menerima `config`, Host otomatis membalas dengan pesan `players`. Kirim `config` saat game dimuat dan saat menerima `join`, **jangan** mengirim `config` sebagai balasan atas `players`.
-- **Semua pemain memakai layout global yang sama**: Pesan `config` menimpa layout Host dan disiarkan ke seluruh HP.
-- **Jangan blokir `event.origin === "null"`**: Ini perilaku normal di dalam iframe `sandbox="allow-scripts"` tanpa `allow-same-origin`.
-- **Skor selalu nilai total**: Kirim `value` berupa skor total pemain terbaru dengan `target: playerId`. Saat mereset ronde, kirim `value: 0` ke tiap pemain aktif (tombol *Reset game* di Host hanya memuat ulang `srcdoc` iframe tanpa menghapus daftar/skor pemain).
-- **Kalibrasi vs Controller aktif**: Pada mode bermain aktif, controller HP memakai pengaturan `hapticEnabled` dan `sendHz` (dibatasi `10–60 Hz`). Pengaturan *deadzone*, offset, dan sensitivitas dari halaman Kalibrasi tidak diterapkan otomatis di controller aktif—game sebaiknya menerapkan *deadzone* dan *smoothing* sendiri.
-- **Teks `"Menunggu host"`**: Bar status di layar HP otomatis disembunyikan apabila teksnya mengandung frasa persis `"Menunggu host"`.
-- **Keterbatasan mode kamera & `custom`**:
-  - Di controller bermain aktif, deteksi kamera langsung (`getUserMedia`) saat ini hanya memproses `camera_motion`; mode `camera_color` dan `camera_zones` baru bekerja melalui kanvas simulasi sentuh.
-  - Mode `custom` merender widget dalam mode simulasi, sehingga tidak disarankan memasukkan `gyro`, `motion`, atau `camera_*` ke dalamnya.
-- **Batas file**: Ukuran maksimal file `.html` yang diunggah (baik dari Host maupun HP) adalah **2 MB**.
+- **Hindari putaran `config` ↔ `players`:** Host membalas setiap `config` dengan `players`, jadi jangan mengirim `config` saat menerima `players`.
+- **Layout bersifat global:** semua pemain memakai layout yang sama.
+- **`event.origin === "null"`** adalah hal normal, jangan diblokir.
+- **Skor adalah nilai total** dengan `target: playerId`. Saat reset, kirim `value: 0` ke tiap pemain.
+- **Kalibrasi:** controller aktif hanya memakai `hapticEnabled` dan `sendHz`, sehingga game perlu menerapkan *deadzone* sendiri.
+- **Teks `"Menunggu host"`** menyembunyikan bar status di HP.
+- **Kamera:** kamera asli hanya memproses `camera_motion`. `camera_color` dan `camera_zones` baru bekerja lewat simulasi sentuh.
+- **Mode `custom`:** jangan memasukkan `gyro`, `motion`, atau `camera_*`.
+- **Batas file:** 2 MB.
 
 ---
 
-## Privasi, Penyimpanan & Keamanan
+## Privasi, Penyimpanan, dan Keamanan
 
-- **Video kamera diproses lokal**: Aliran video hanya diolah di `<canvas>` browser perangkat pemain; hanya nilai numerik (seperti koordinat dan energi gerak) yang dikirim ke Host.
-- **Isolasi iframe**: Game kustom berjalan di dalam `sandbox="allow-scripts"` tanpa akses ke DOM atau `localStorage` halaman Host.
-- **Kunci `localStorage` yang digunakan**:
-  - `mabarhost_calibration_v1` — preferensi kalibrasi.
-  - `mabarhost_game` — riwayat game kustom tersimpan (maks. 8 item).
-  - `mabarhost_repo_cache_v2:<owner>/<repo>` — cache daftar game GitHub Pages (maks. ~1,5 MB).
+- Video kamera diproses di browser pemain. Hanya angka yang dikirim ke Host.
+- Game berjalan terisolasi tanpa akses ke DOM atau `localStorage` Host.
+- Kunci `localStorage`:
+  - `mabarhost_calibration_v1`: preferensi kalibrasi.
+  - `mabarhost_game`: game tersimpan (maks. 8). Penguji berbagi kunci ini, sehingga game uji dapat muncul di daftar MabarHost pada browser yang sama.
+  - `mabarhost_repo_cache_v2:<owner>/<repo>`: cache daftar game GitHub Pages.
 
 ---
 
 ## Dependensi Eksternal (CDN)
 
-- [PeerJS `1.5.4`](https://peerjs.com/) (cdnjs, dengan fallback unpkg) — pensinyalan & transport WebRTC.
-- [Tailwind CSS](https://tailwindcss.com/) — utilitas tata letak dan styling.
-- [QRCode.js `1.0.0`](https://github.com/davidshimjs/qrcodejs) — pembuatan QR code sisi klien (fallback ke `api.qrserver.com` jika pustaka gagal dimuat).
-- [Google Fonts](https://fonts.google.com/) — `IBM Plex Sans`, `IBM Plex Mono`, dan `Chakra Petch`.
+- [PeerJS 1.5.4](https://peerjs.com/), dengan fallback unpkg.
+- [Tailwind CSS](https://tailwindcss.com/).
+- [QRCode.js 1.0.0](https://github.com/davidshimjs/qrcodejs), dengan fallback `api.qrserver.com`.
+- [Google Fonts](https://fonts.google.com/): IBM Plex Sans, IBM Plex Mono, dan Chakra Petch.
 
 ---
 
